@@ -54,13 +54,13 @@
 
 | Task ID | Task Description | Req ID | Primary Owner | Reviewer / Auditor | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TSK-401` | Initialize Expo React Native project with modular folder structure | `IMP-01` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-402` | Initialize Express server with route handlers & MongoDB connection | `IMP-02` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-403` | Implement Conductor Authentication & Route Selection API | `FR-01` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-404` | Build Conductor Mobile UI for Stop-to-Stop Fare selection | `FR-02` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-405` | Implement Ticket Issuance API (`POST /api/tickets/issue`) | `FR-03` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-406` | Audit API input validation, sanitization, and error responses | `SEC-01` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-407` | Verify Thin-Slice end-to-end: Tap → DB Log → Digital Receipt | `VAL-01` | Galib | Asif | 🟡 `[TODO]` |
+| `TSK-401` | Initialize Expo React Native project with modular folder structure | `IMP-01` | Asif | Galib | 🟢 `[DONE]` *(In `client/`)* |
+| `TSK-402` | Initialize Express server with route handlers & MongoDB connection | `IMP-02` | Asif | Galib | 🟢 `[DONE]` *(In `server/`)* |
+| `TSK-403` | Implement Conductor Authentication & Route Selection API | `FR-01` | Asif | Galib | 🟢 `[DONE]` *(In `server/src/routes/auth.js`, `routes.js`, `trips.js`)* |
+| `TSK-404` | Build Conductor Mobile UI for Stop-to-Stop Fare selection | `FR-02` | Asif | Galib | 🟢 `[DONE]` *(In `client/src/screens/TicketingScreen.js`)* |
+| `TSK-405` | Implement Ticket Issuance API (`POST /api/tickets/issue`) | `FR-03` | Asif | Galib | 🟢 `[DONE]` *(In `server/src/routes/tickets.js`)* |
+| `TSK-406` | Audit API input validation, sanitization, and error responses | `SEC-01` | Galib | Asif | 🟢 `[DONE]` *(In `server/src/middleware/validate.js`)* |
+| `TSK-407` | Verify Thin-Slice end-to-end: Tap → DB Log → Digital Receipt | `VAL-01` | Galib | Asif | 🟢 `[DONE]` *(Verified in `server/tests/thinSlice.test.js`)* |
 
 ---
 
