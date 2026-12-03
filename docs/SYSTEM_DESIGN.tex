@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{System Design \& Technical Blueprint (Sprint 3)} \\ \Large Smart Public Bus E-Ticketing \& Passenger Counting System \\ \normalsize Tasks TSK-301 to TSK-305 (DES-01 to DES-04)}
+\author{\textbf{Course:} CSE 3200 --- System Development Project \\
+\textbf{Institution:} Rajshahi University of Engineering \& Technology (RUET) \\
+\textbf{Department:} Computer Science \& Engineering (CSE) \\[0.5cm]
+\textbf{Development Team:} \\
+Md Asif Sarker (Roll: 2203131) --- Lead Builder \& System Architect \\
+Wahid Galib (Roll: 2203121) --- Quality Auditor, Reviewer \& Co-Developer}
+\date{December 2026 --- Version 1.0.0}
+
+\begin{document}
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Client-Server Architecture (TSK-301 / DES-01)}
+
+\subsection{Overview}
+The system uses a simple three-tier client-server architecture along with a separate sensor simulator:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Mobile App (\texttt{client/} --- React Native \& Expo):} Includes Conductor screens (login, start shift, stop selection, fast ticket issue, QR display, end shift), Commuter screens (live route and crowd level), and local offline storage (\texttt{AsyncStorage}).
+    \item \textbf{Backend Server (\texttt{server/} --- Node.js \& Express.js):} Exposes JSON REST APIs for JWT authentication, fare math, ticket creation, offline batch sync, passenger count updates, and audit reports.
+    \item \textbf{Database (MongoDB):} Stores all records across seven collections: \texttt{Users}, \texttt{Buses}, \texttt{Routes}, \texttt{Fares}, \texttt{Trips}, \texttt{Tickets}, and \texttt{PassengerCounts}.
+    \item \textbf{Sensor Simulator (\texttt{simulation/} --- Node.js):} Generates simulated \texttt{BOARDING} and \texttt{ALIGHTING} door events to test live occupancy tracking without physical bus hardware.
+\end{enumerate}
+
+\subsection{Core REST API Endpoints}
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Method} & \textbf{Purpose} & \textbf{Req ID} \\
+\midrule
+\texttt{/api/auth/login} & POST & Log in conductor/admin and return JWT token & FR-01, NFR-03 \\
+\texttt{/api/routes} & GET & Fetch active routes and ordered bus stops & FR-02, FR-09 \\
+\texttt{/api/trips/start} & POST & Start shift bound to bus and route & FR-01 \\
+\texttt{/api/trips/:id/end} & POST & Close shift and build settlement summary & FR-10 \\
+\texttt{/api/fares/calculate} & GET & Compute distance fare with discount rules & FR-02 \\
+\texttt{/api/tickets/issue} & POST & Issue signed digital ticket and update trip & FR-03 \\
+\texttt{/api/tickets/verify} & POST & Check QR signature, trip match, and status & FR-04 \\
+\texttt{/api/tickets/sync} & POST & Upload offline ticket batch safely & FR-05, FR-06 \\
+\texttt{/api/sensors/event} & POST & Record simulated boarding/alighting event & FR-07 \\
+\texttt{/api/buses/occupancy} & GET & Get live passenger count and crowd badge & FR-08, FR-09 \\
+\texttt{/api/reports/audit} & GET & Compare sensor counts vs. ticket sales & FR-11 \\
+\texttt{/api/simulation/control} & POST & Start, pause, or configure sensor stream & FR-12 \\
+\bottomrule
+\end{tabularx}
+\caption{Core Backend REST API Endpoints}
+\end{table}
+
+\section{MongoDB Collections Schema (TSK-302 / DES-02)}
+
+\begin{itemize}
+    \item \textbf{Users:} Stores \texttt{name}, unique \texttt{username}, \texttt{passwordHash} (bcrypt $\ge 10$), \texttt{role} (\texttt{conductor} or \texttt{admin}), \texttt{isActive}, and \texttt{createdAt}.
+    \item \textbf{Buses:} Stores unique \texttt{registrationNumber}, \texttt{seatingCapacity}, \texttt{maxTotalCapacity}, \texttt{currentOccupancy} ($\ge 0$), \texttt{crowdTier} (\texttt{SEATS\_AVAILABLE}, \texttt{STANDING\_ONLY}, \texttt{OVERCROWDED}), and \texttt{activeTripId}.
+    \item \textbf{Routes:} Stores unique \texttt{routeCode}, \texttt{routeName}, and an ordered array of \texttt{stops} (\texttt{stopId}, \texttt{stopName}, \texttt{order}, \texttt{distanceFromStartKm}).
+    \item \textbf{Fares:} Stores \texttt{routeId}, \texttt{version}, \texttt{baseFare}, \texttt{perKmRate}, \texttt{minimumFare}, \texttt{studentDiscountRate}, \texttt{seniorDiscountRate}, \texttt{effectiveFrom}, \texttt{effectiveTo}, and \texttt{isActive}.
+    \item \textbf{Trips:} Stores \texttt{busId}, \texttt{conductorId}, \texttt{routeId}, \texttt{fareRuleId}, \texttt{direction}, \texttt{startTime}, \texttt{endTime}, \texttt{status} (\texttt{ACTIVE} or \texttt{CLOSED}), \texttt{totalTicketsIssued}, \texttt{totalRevenue}, \texttt{totalSensorBoardings}, and \texttt{totalSensorAlightings}.
+    \item \textbf{Tickets:} Stores unique \texttt{ticketUuid}, \texttt{tripId}, \texttt{busId}, \texttt{conductorId}, \texttt{fromStopId}, \texttt{toStopId}, \texttt{passengerCategory}, \texttt{passengerCount}, \texttt{fareAmount}, \texttt{fareVersionUsed}, \texttt{qrSignature} (HMAC-SHA256), \texttt{issuedOffline}, \texttt{issuedAt}, \texttt{syncedAt}, and \texttt{status}.
+    \item \textbf{PassengerCounts:} Stores \texttt{tripId}, \texttt{busId}, \texttt{stopId}, \texttt{eventType} (\texttt{BOARDING} or \texttt{ALIGHTING}), \texttt{door} (\texttt{FRONT} or \texttt{REAR}), \texttt{countAfterEvent}, \texttt{anomalyFlag}, and \texttt{timestamp}.
+\end{itemize}
+
+\section{Database Schema Audit (TSK-303 / DES-02)}
+\textbf{Auditor:} Wahid Galib (Roll: 2203121)
+
+\subsection{Concurrency Fixes}
+\begin{enumerate}[noitemsep]
+    \item \textbf{Double Active Shift Prevention:} Use a partial unique index on \texttt{Trips} (\texttt{\{ busId: 1 \}} where \texttt{status = "ACTIVE"}) so two conductors cannot open shifts on the same bus at the same time.
+    \item \textbf{Atomic Occupancy Updates:} Never read and write passenger counts in Node.js memory. Use an atomic \texttt{findOneAndUpdate} that clamps \texttt{currentOccupancy} to $\ge 0$ so simultaneous front/rear door events never lose counts or turn negative.
+    \item \textbf{Duplicate-Safe Offline Sync:} Use \texttt{ticketUuid} as a unique index and upsert with \texttt{\$setOnInsert}. Only add \texttt{fareAmount} to \texttt{Trips.totalRevenue} when a new ticket is actually inserted (\texttt{upsertedCount === 1}).
+\end{enumerate}
+
+\subsection{Indexing Plan}
+\begin{itemize}[noitemsep]
+    \item \texttt{Users}: unique index on \texttt{username}.
+    \item \texttt{Buses}: unique index on \texttt{registrationNumber}.
+    \item \texttt{Routes}: unique index on \texttt{routeCode}.
+    \item \texttt{Fares}: compound index on \texttt{\{ routeId: 1, isActive: 1, version: -1 \}}.
+    \item \texttt{Trips}: partial unique index on \texttt{busId} (for \texttt{ACTIVE} trips) and compound index on \texttt{\{ conductorId: 1, startTime: -1 \}}.
+    \item \texttt{Tickets}: unique index on \texttt{ticketUuid} and compound index on \texttt{\{ tripId: 1, issuedAt: -1 \}}.
+    \item \texttt{PassengerCounts}: compound index on \texttt{\{ tripId: 1, timestamp: -1 \}}.
+\end{itemize}
+
+\subsection{Handling Fare Rule Changes}
+Existing \texttt{Fares} documents are never edited directly. When rates change, the old rule is marked \texttt{isActive: false} and a new rule is created with \texttt{version + 1}. Each \texttt{Trip} locks its \texttt{fareRuleId}, and each \texttt{Ticket} stores \texttt{fareAmount} and \texttt{fareVersionUsed} so past shift settlements and audits remain exact.
+
+\section{Transaction Flows \& Edge Cases (TSK-304 / DES-03)}
+\textbf{Author:} Wahid Galib (Roll: 2203121)
+
+\begin{enumerate}
+    \item \textbf{Online Tap-to-Issue ($\le 1.5$s):} Conductor taps destination $\rightarrow$ App sends \texttt{POST /api/tickets/issue} with JWT $\rightarrow$ Server verifies active trip, calculates fare, signs payload with HMAC-SHA256, saves ticket, increments trip totals $\rightarrow$ App displays QR receipt.
+    \item \textbf{Offline Cache \& Sync ($\le 200$ms):} When internet is down, App generates \texttt{OFFLINE\_ts\_counter} ID, saves ticket in \texttt{AsyncStorage}, and shows QR receipt with a ``Pending Sync'' badge. When internet returns, App calls \texttt{POST /api/tickets/sync}; Server upserts by \texttt{ticketUuid} and skips already-saved tickets so revenue is never doubled.
+    \item \textbf{Negative Sensor Count Guard:} If an \texttt{ALIGHTING} event arrives when \texttt{currentOccupancy} is already 0, the server keeps the count at 0 and records \texttt{anomalyFlag = true}.
+    \item \textbf{Ticket Verification (FR-04):} Verifier checks HMAC signature, matching active \texttt{tripId}, and ticket \texttt{status} before showing green \texttt{VALID} or red \texttt{INVALID/EXPIRED}.
+\end{enumerate}
+
+\section{Technology Selection Justification (TSK-305 / DES-04)}
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Reason} \\
+\midrule
+Mobile App & React Native (Expo) & Single JS codebase for Android and iOS (NFR-06); satisfies the mobile-first course rule. \\
+Backend & Node.js + Express & Same language as client; fast non-blocking REST JSON handling for tickets and sensors. \\
+Database & MongoDB & Matches JSON payloads; atomic updates and partial unique indexes protect concurrency. \\
+Offline Cache & AsyncStorage & Works out of the box in Expo and persists queued tickets across restarts (NFR-02). \\
+Security & JWT, bcrypt, HMAC & Stateless API auth, safe password storage, and offline QR tampering protection (NFR-03). \\
+Testing & Jest + Supertest & Fast automated unit and boundary tests for fare rules, offline sync, and counts. \\
+\bottomrule
+\end{tabularx}
+\caption{Technology Stack Justification Summary}
+\end{table}
+
+\section{Sign-off \& Review}
+\vspace{0.6cm}
+\noindent\textbf{Prepared \& Audited by:} Wahid Galib (Roll: 2203121) \hfill \textbf{Date:} December 2026 \\[0.6cm]
+\noindent\textbf{Review Status:} Audited and integrated into \texttt{develop} \hfill \textbf{Co-Reviewer:} Md Asif Sarker (Roll: 2203131)
+
+\end{document}
