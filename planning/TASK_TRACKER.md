@@ -42,11 +42,11 @@
 
 | Task ID | Task Description | Req ID | Primary Owner | Reviewer / Auditor | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TSK-301` | Define Client-Server Architecture (React Native ↔ Express ↔ MongoDB) | `DES-01` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-302` | Design MongoDB Collections schema (`Users`, `Buses`, `Trips`, `Tickets`)| `DES-02` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-303` | Audit DB schema for concurrency, indexing, and fare rule changes | `DES-02` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-304` | Draw Sequence Diagram for conductor tap-to-issue transaction | `DES-03` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-305` | Write Technology Selection Justification Note (React Native/Node) | `DES-04` | Asif | Galib | 🟡 `[TODO]` |
+| `TSK-301` | Define Client-Server Architecture (React Native ↔ Express ↔ MongoDB) | `DES-01` | Asif | Galib | 🟢 `[DONE]` *(Audited in `docs/SYSTEM_DESIGN.md` §1)* |
+| `TSK-302` | Design MongoDB Collections schema (`Users`, `Buses`, `Trips`, `Tickets`)| `DES-02` | Asif | Galib | 🟢 `[DONE]` *(Audited in `docs/SYSTEM_DESIGN.md` §2)* |
+| `TSK-303` | Audit DB schema for concurrency, indexing, and fare rule changes | `DES-02` | Galib | Asif | 🟢 `[DONE]` *(In `docs/SYSTEM_DESIGN.md` §3)* |
+| `TSK-304` | Draw Sequence Diagram for conductor tap-to-issue transaction | `DES-03` | Galib | Asif | 🟢 `[DONE]` *(In `docs/SYSTEM_DESIGN.md` §4)* |
+| `TSK-305` | Write Technology Selection Justification Note (React Native/Node) | `DES-04` | Asif | Galib | 🟢 `[DONE]` *(Audited in `docs/SYSTEM_DESIGN.md` §5)* |
 
 ---
 
