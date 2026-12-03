@@ -50,6 +50,7 @@ The system uses a simple three-tier client-server architecture along with a sepa
 \textbf{Endpoint} & \textbf{Method} & \textbf{Purpose} & \textbf{Req ID} \\
 \midrule
 \texttt{/api/auth/login} & POST & Log in conductor/admin and return JWT token & FR-01, NFR-03 \\
+\texttt{/api/routes} & GET & Fetch active routes and ordered bus stops & FR-02, FR-09 \\
 \texttt{/api/trips/start} & POST & Start shift bound to bus and route & FR-01 \\
 \texttt{/api/trips/:id/end} & POST & Close shift and build settlement summary & FR-10 \\
 \texttt{/api/fares/calculate} & GET & Compute distance fare with discount rules & FR-02 \\
@@ -59,6 +60,7 @@ The system uses a simple three-tier client-server architecture along with a sepa
 \texttt{/api/sensors/event} & POST & Record simulated boarding/alighting event & FR-07 \\
 \texttt{/api/buses/occupancy} & GET & Get live passenger count and crowd badge & FR-08, FR-09 \\
 \texttt{/api/reports/audit} & GET & Compare sensor counts vs. ticket sales & FR-11 \\
+\texttt{/api/simulation/control} & POST & Start, pause, or configure sensor stream & FR-12 \\
 \bottomrule
 \end{tabularx}
 \caption{Core Backend REST API Endpoints}
@@ -134,6 +136,6 @@ Testing & Jest + Supertest & Fast automated unit and boundary tests for fare rul
 \section{Sign-off \& Review}
 \vspace{0.6cm}
 \noindent\textbf{Prepared \& Audited by:} Wahid Galib (Roll: 2203121) \hfill \textbf{Date:} December 2026 \\[0.6cm]
-\noindent\textbf{Peer Review (Pending):} Md Asif Sarker (Roll: 2203131) \hfill \textbf{Date:} \underline{\hspace{3cm}}
+\noindent\textbf{Review Status:} Audited and integrated into \texttt{develop} \hfill \textbf{Co-Reviewer:} Md Asif Sarker (Roll: 2203131)
 
 \end{document}
