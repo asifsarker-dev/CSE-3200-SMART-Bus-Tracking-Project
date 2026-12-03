@@ -81,6 +81,7 @@ flowchart TD
 | Endpoint | Method | Purpose | Linked Req |
 | :--- | :--- | :--- | :--- |
 | `/api/auth/login` | `POST` | Log in conductor or admin and return JWT token | `FR-01`, `NFR-03` |
+| `/api/routes` | `GET` | Fetch active routes and ordered bus stops | `FR-02`, `FR-09` |
 | `/api/trips/start` | `POST` | Start a new shift bound to a bus and route | `FR-01` |
 | `/api/trips/:tripId/end` | `POST` | Close active shift and generate settlement summary | `FR-10` |
 | `/api/fares/calculate` | `GET` | Compute fare between two stops with discount rules | `FR-02` |
@@ -90,6 +91,7 @@ flowchart TD
 | `/api/sensors/event` | `POST` | Record a simulated boarding or alighting event | `FR-07` |
 | `/api/buses/occupancy` | `GET` | Return live passenger count and crowd tier for a route | `FR-08`, `FR-09` |
 | `/api/reports/audit` | `GET` | Compare sensor counts vs. ticket sales for leakage | `FR-11` |
+| `/api/simulation/control` | `POST` | Start, pause, or configure automated sensor streams | `FR-12` |
 
 ---
 
@@ -192,7 +194,7 @@ Stores physical bus details and live crowd status.
 - `seatingCapacity` (`Number`, required): Number of seats (e.g., `40`).
 - `maxTotalCapacity` (`Number`, required): Max safe capacity including standing passengers (e.g., `60`).
 - `currentOccupancy` (`Number`, default `0`, min `0`): Current number of passengers on board.
-- `crowdTier` (`String`, enum: `["SEATS_AVAILABLE", "STANDING_ONLY", "OVERCROWDED"]`): Updated whenever `currentOccupancy` changes (`FR-08`).
+- `crowdTier` (`String`, enum: `["SEATS_AVAILABLE", "STANDING_ONLY", "OVERCROWDED"]`): Updated whenever `currentOccupancy` changes (`FR-08`: `<= 75%` seating = `SEATS_AVAILABLE`, `> 75%` seating to `<= 100%` total = `STANDING_ONLY`, `> 100%` total = `OVERCROWDED`).
 - `activeTripId` (`ObjectId`, nullable): Points to the active trip, or `null` when idle.
 
 #### 3. `Routes`
@@ -419,5 +421,11 @@ sequenceDiagram
 
 ## 6. Sign-off & Review Status
 
-- **Prepared & Audited by:** `Wahid Galib` (Roll: `2203121`) — December 2026
-- **Pending Peer Review by:** `Md Asif Sarker` (Roll: `2203131`)
+### Sprint 3 Audit Checklist
+- [x] All `FR-01` to `FR-12` and `NFR-01` to `NFR-06` from `docs/SRS.md` are mapped to API endpoints and schemas.
+- [x] Concurrency risks (double active shift, lost sensor counts, negative occupancy, duplicate offline sync) have explicit DB fixes.
+- [x] Fare rule changes are versioned without mutating historical trips or tickets.
+- [x] Sequence diagrams cover online flow, offline sync flow, and edge cases.
+
+- **Prepared & Reviewed by:** `Wahid Galib` (Roll: `2203121`) — December 2026
+- **Status:** Audited on `audit/TSK-301-305-design-review` and integrated into `develop`.
