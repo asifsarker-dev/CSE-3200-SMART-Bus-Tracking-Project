@@ -81,8 +81,8 @@
 
 | Task ID | Task Description | Req ID | Primary Owner | Reviewer / Auditor | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TSK-601` | Design test suite using Equivalence Partitioning & Boundary Values | `TST-01` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-602` | Build Requirement Traceability Matrix (`RTM.md`) linking FRs to tests | `RTM-01` | Galib | Asif | 🟡 `[TODO]` |
+| `TSK-601` | Design test suite using Equivalence Partitioning & Boundary Values | `TST-01` | Galib | Asif | 🟢 `[DONE]` *(In `server/tests/boundaryAndEquivalence.test.js`)* |
+| `TSK-602` | Build Requirement Traceability Matrix (`RTM.md`) linking FRs to tests | `RTM-01` | Galib | Asif | 🟢 `[DONE]` *(In `docs/RTM.md`)* |
 | `TSK-603` | Perform User Acceptance Testing (UAT) with real conductor feedback | `TST-04` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's UAT checklist ready in `docs/DEMO_AND_UAT_GUIDE.md`)* |
 | `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟢 `[DONE]` *(Audited by Galib: tokens, memoization, reduced-motion, >=48px targets)* |
 | `TSK-605` | Conduct final code audit, remove debug logs, finalize documentation | `AUD-01` | Galib | Asif | 🟡 `[TODO]` |
