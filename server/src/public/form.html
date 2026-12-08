@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commuter Field Survey | Smart Bus E-Ticketing (CSE 3200)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --header: #0f172a;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --secondary: #1e40af;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--header);
+      color: #ffffff;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .course-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #99f6e4;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #1e293b;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 22px auto 40px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #93c5fd;
+      outline-offset: 1px;
+      border-color: var(--secondary);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--secondary);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: var(--secondary);
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #86efac;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+
+    .responses-panel {
+      display: none;
+    }
+
+    .responses-panel.open {
+      display: block;
+    }
+
+    .unlock-bar {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .unlock-bar .field {
+      flex: 1;
+      min-width: 200px;
+      margin-bottom: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .count-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#99f6e4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 6v6" />
+          <path d="M15 6v6" />
+          <path d="M2 12h19.6" />
+          <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+          <circle cx="7" cy="18" r="2" />
+          <path d="M9 18h5" />
+          <circle cx="16" cy="18" r="2" />
+        </svg>
+        <div>
+          <h1>Public Bus Commuter Field Survey</h1>
+          <p>Smart Public Bus E-Ticketing &amp; Passenger Counting System</p>
+        </div>
+      </div>
+      <span class="course-tag">RUET CSE 3200 &bull; Stage 2 Field Work</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading" class="card-title">Traveller Feedback Form</h2>
+      <p class="card-sub">Short field survey for local bus commuters (Talaimari &ndash; Zero Point &ndash; Railgate route).</p>
+
+      <div id="form-alert" class="alert" role="alert"></div>
+
+      <form id="survey-form" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="studentId">Student / Commuter ID</label>
+            <input id="studentId" name="studentId" type="text" placeholder="e.g. 2203133" required />
+          </div>
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input id="name" name="name" type="text" placeholder="e.g. Md Abdullah Al Ahad" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="frequency">Travel Frequency</label>
+            <select id="frequency" name="frequency">
+              <option value="Daily">Daily</option>
+              <option value="3-4 Days/Week">3-4 Days/Week</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Occasional">Occasional</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mainIssue">Primary Issue Faced</label>
+            <select id="mainIssue" name="mainIssue">
+              <option value="Change / Fare Dispute">Change / Fare Dispute</option>
+              <option value="No Crowd Info">No Crowd Info</option>
+              <option value="Paper Ticket Delay">Paper Ticket Delay</option>
+              <option value="Student Concession Hassle">Student Concession Hassle</option>
+              <option value="Overcrowding">Overcrowding</option>
+              <option value="Receipt / Proof of Payment">Receipt / Proof of Payment</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="feedback">Feedback / Suggestion</label>
+          <textarea id="feedback" name="feedback" placeholder="Share a brief comment on current bus ticketing or digital E-ticketing..." required></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="submit-btn" class="btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2 11 13" />
+              <path d="m22 2-7 20-4-9-9-4Z" />
+            </svg>
+            Submit Feedback
+          </button>
+
+          <button type="button" id="toggle-responses-btn" class="btn-outline" aria-expanded="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
+            See Responses
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="responses-panel" class="card responses-panel" aria-labelledby="responses-heading">
+      <h2 id="responses-heading" class="card-title">Collected Field Responses</h2>
+      <p class="card-sub">Enter the team review password to load live commuter submissions from the database.</p>
+
+      <div id="responses-alert" class="alert" role="alert"></div>
+
+      <form id="unlock-form" class="unlock-bar">
+        <div class="field">
+          <label for="view-password">Access Password</label>
+          <input id="view-password" type="password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" id="unlock-btn" class="btn-primary">View Responses</button>
+      </form>
+
+      <div id="table-container" style="display: none;">
+        <div id="count-note" class="count-note"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Frequency</th>
+                <th>Main Issue</th>
+                <th>Feedback / Suggestion</th>
+              </tr>
+            </thead>
+            <tbody id="responses-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Collected by Md Asif Sarker (2203131) &amp; Wahid Galib (2203121) &bull; Dept. of CSE, RUET
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById('survey-form');
+    const formAlert = document.getElementById('form-alert');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const toggleBtn = document.getElementById('toggle-responses-btn');
+    const responsesPanel = document.getElementById('responses-panel');
+    const unlockForm = document.getElementById('unlock-form');
+    const passwordInput = document.getElementById('view-password');
+    const responsesAlert = document.getElementById('responses-alert');
+    const tableContainer = document.getElementById('table-container');
+    const tbody = document.getElementById('responses-tbody');
+    const countNote = document.getElementById('count-note');
+
+    let unlockedPassword = null;
+
+    function showAlert(el, type, msg) {
+      el.className = 'alert ' + type;
+      el.textContent = msg;
+    }
+
+    function clearAlert(el) {
+      el.className = 'alert';
+      el.textContent = '';
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('en-GB', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
+    async function fetchAndRenderResponses(password) {
+      clearAlert(responsesAlert);
+      const res = await fetch('/api/survey/responses/list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        tableContainer.style.display = 'none';
+        unlockedPassword = null;
+        showAlert(responsesAlert, 'error', data.error || 'Access denied.');
+        return;
+      }
+
+      unlockedPassword = password;
+      const rows = data.responses || [];
+      countNote.textContent = 'Total Recorded Responses: ' + rows.length;
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+          <tr>
+            <td style="white-space: nowrap;">${escapeHtml(formatDate(r.submittedAt))}</td>
+            <td><code>${escapeHtml(r.studentId)}</code></td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td><span class="pill">${escapeHtml(r.frequency)}</span></td>
+            <td>${escapeHtml(r.mainIssue)}</td>
+            <td>${escapeHtml(r.feedback)}</td>
+          </tr>`
+        )
+        .join('');
+      tableContainer.style.display = 'block';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = responsesPanel.classList.toggle('open');
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        responsesPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    unlockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetchAndRenderResponses(passwordInput.value);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert(formAlert);
+      submitBtn.disabled = true;
+
+      const payload = {
+        studentId: document.getElementById('studentId').value.trim(),
+        name: document.getElementById('name').value.trim(),
+        frequency: document.getElementById('frequency').value,
+        mainIssue: document.getElementById('mainIssue').value,
+        feedback: document.getElementById('feedback').value.trim(),
+      };
+
+      try {
+        const res = await fetch('/api/survey/responses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(formAlert, 'error', data.error || 'Please fill in all fields.');
+          return;
+        }
+        showAlert(formAlert, 'success', 'Thank you! Your feedback has been recorded.');
+        form.reset();
+        if (unlockedPassword) {
+          await fetchAndRenderResponses(unlockedPassword);
+        }
+      } catch {
+        showAlert(formAlert, 'error', 'Network error while submitting feedback.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

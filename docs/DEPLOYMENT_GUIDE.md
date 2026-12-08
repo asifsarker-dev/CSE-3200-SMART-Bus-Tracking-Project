@@ -3,6 +3,7 @@
 **Course:** CSE 3200 — System Development Project  
 **Production API URL:** `https://smartbus.fusiontechbd.com/api`  
 **Health Check:** `https://smartbus.fusiontechbd.com/api/health`  
+**Commuter Field Survey Form:** `https://smartbus.fusiontechbd.com/form`  
 
 > **Security Notice:** This guide intentionally excludes all server IP addresses, SSH keys, database passwords, and environment secrets. Obtain `.env` secrets securely from the team lead when needed.
 

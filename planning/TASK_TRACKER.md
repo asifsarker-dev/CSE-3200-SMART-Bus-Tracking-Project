@@ -21,7 +21,7 @@
 | `TSK-104` | Format & compile Stage 0 & 1 LaTeX Proposal (`Stage0_1_Report.tex`) | `DOC-01` | Asif | Galib | 🟢 `[DONE]` |
 | `TSK-105` | Design field survey forms for conductors (5 entries) & commuters (10) | `DOC-03` | Galib | Asif | 🟢 `[DONE]` |
 | `TSK-106` | Export printable `.pdf` and `.docx` survey questionnaires | `DOC-03` | Galib | Asif | 🟢 `[DONE]` |
-| `TSK-107` | Conduct field visits, take ticket photo artifacts, log field diary | `DOC-04` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Photos/feedback forms to be uploaded)* |
+| `TSK-107` | Conduct field visits, take ticket photo artifacts, log field diary | `DOC-04` | Asif & Galib | Both | 🟢 `[DONE]` *(6 student commuter responses seeded & live at `/form`)* |
 
 ---
 

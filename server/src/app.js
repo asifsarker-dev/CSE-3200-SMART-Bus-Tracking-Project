@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { sanitizeInputs, errorHandler } = require('./middleware/validate');
@@ -9,6 +10,7 @@ const tripRoutes = require('./routes/trips');
 const ticketRoutes = require('./routes/tickets');
 const sensorRoutes = require('./routes/sensors');
 const reportRoutes = require('./routes/reports');
+const surveyRoutes = require('./routes/survey');
 
 const app = express();
 
@@ -28,6 +30,11 @@ app.use('/api/tickets', ticketRoutes);
 app.use('/api/sensors', sensorRoutes);
 app.use('/api/buses', sensorRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/survey', surveyRoutes);
+
+app.get('/form', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'form.html'));
+});
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });
