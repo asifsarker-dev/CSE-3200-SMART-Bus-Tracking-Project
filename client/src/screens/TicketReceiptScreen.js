@@ -41,7 +41,9 @@ export default function TicketReceiptScreen({ ticketData, onDone }) {
           { opacity: opacityAnim, transform: [{ scale: scaleAnim }] },
         ]}
       >
-        <Text style={styles.badge}>DIGITAL E-TICKET (VALID)</Text>
+        <Text style={[styles.badge, ticket.issuedOffline && styles.offlineBadge]}>
+          {ticket.issuedOffline ? 'OFFLINE — PENDING SYNC' : 'DIGITAL E-TICKET (VALID)'}
+        </Text>
         <Text style={styles.fare}>{ticket.fareAmount} BDT</Text>
         <Text style={styles.routeText}>
           {ticket.fromStopId} → {ticket.toStopId} ({ticket.passengerCategory}
@@ -97,6 +99,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: RADIUS.pill,
     marginBottom: 10,
+  },
+  offlineBadge: {
+    backgroundColor: COLORS.warningBg,
+    color: COLORS.warningText,
   },
   fare: {
     fontSize: 32,

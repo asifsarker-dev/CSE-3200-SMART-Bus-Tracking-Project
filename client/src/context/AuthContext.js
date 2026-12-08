@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [activeTrip, setActiveTrip] = useState(null);
   const [activeRoute, setActiveRoute] = useState(null);
+  const [activeFareRule, setActiveFareRule] = useState(null);
 
   async function login(username, password) {
     const res = await apiClient.post('/auth/login', { username, password });
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
     const res = await apiClient.post('/trips/start', { busId, routeId, direction });
     setActiveTrip(res.data.trip);
     setActiveRoute(res.data.route);
+    setActiveFareRule(res.data.fareRule || null);
     return res.data;
   }
 
@@ -27,6 +29,7 @@ export function AuthProvider({ children }) {
     const res = await apiClient.post(`/trips/${activeTrip._id}/end`);
     setActiveTrip(null);
     setActiveRoute(null);
+    setActiveFareRule(null);
     return res.data;
   }
 
@@ -35,11 +38,22 @@ export function AuthProvider({ children }) {
     setUser(null);
     setActiveTrip(null);
     setActiveRoute(null);
+    setActiveFareRule(null);
   }
 
   return (
     <AuthContext.Provider
-      value={{ user, activeTrip, activeRoute, setActiveTrip, login, startShift, endShift, logout }}
+      value={{
+        user,
+        activeTrip,
+        activeRoute,
+        activeFareRule,
+        setActiveTrip,
+        login,
+        startShift,
+        endShift,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

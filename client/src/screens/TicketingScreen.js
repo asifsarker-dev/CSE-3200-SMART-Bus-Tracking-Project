@@ -11,6 +11,13 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import apiClient from '../services/apiClient';
+import {
+  createOfflineTicketPayload,
+  enqueueOfflineTicket,
+  getOfflineQueue,
+  syncOfflineTickets,
+} from '../services/offlineQueue';
+import { calculateLocalFare } from '../utils/offlineFare';
 import StopChip from '../components/StopChip';
 import useReducedMotion from '../hooks/useReducedMotion';
 import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
@@ -18,9 +25,13 @@ import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 const CATEGORIES = ['REGULAR', 'STUDENT', 'SENIOR'];
 const MAX_PASSENGERS = 5;
 
-// FR-02, FR-03, FR-10, NFR-04, POL-01: Optimized stop-to-stop fare selection & tap-to-issue UI
+function isNetworkFailure(err) {
+  return !err?.response || err.code === 'ECONNABORTED';
+}
+
+// FR-02, FR-03, FR-05, FR-06, FR-10, NFR-02, POL-01: Stop-to-stop fare selection, offline cache & sync
 export default function TicketingScreen({ onTicketIssued }) {
-  const { activeTrip, activeRoute, setActiveTrip, endShift } = useAuth();
+  const { activeTrip, activeRoute, activeFareRule, setActiveTrip, endShift } = useAuth();
   const reduceMotion = useReducedMotion();
   const stops = useMemo(() => activeRoute?.stops || [], [activeRoute?.stops]);
 
@@ -32,6 +43,8 @@ export default function TicketingScreen({ onTicketIssued }) {
   const [fareLoading, setFareLoading] = useState(false);
   const [issuing, setIssuing] = useState(false);
   const [endingShift, setEndingShift] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
   const fareScale = useRef(new Animated.Value(1)).current;
@@ -40,6 +53,15 @@ export default function TicketingScreen({ onTicketIssued }) {
     () => Boolean(fromStopId && toStopId && fromStopId !== toStopId && !issuing && !endingShift),
     [fromStopId, toStopId, issuing, endingShift]
   );
+
+  const refreshPendingCount = useCallback(async () => {
+    const queue = await getOfflineQueue();
+    setPendingCount(queue.length);
+  }, []);
+
+  useEffect(() => {
+    refreshPendingCount();
+  }, [refreshPendingCount]);
 
   const pulseFareBox = useCallback(() => {
     if (reduceMotion) return;
@@ -74,9 +96,18 @@ export default function TicketingScreen({ onTicketIssued }) {
           setErrorMsg('');
           pulseFareBox();
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setFarePreview(null);
+          // Offline fallback using cached fare rule (NFR-01 <= 200ms)
+          const local = calculateLocalFare({
+            stops,
+            fareRule: activeFareRule,
+            fromStopId,
+            toStopId,
+            passengerCategory: category,
+            passengerCount: 1,
+          });
+          setFarePreview(local ? { ...local, totalFare: local.unitFare } : null);
         }
       } finally {
         if (!cancelled) setFareLoading(false);
@@ -86,7 +117,26 @@ export default function TicketingScreen({ onTicketIssued }) {
     return () => {
       cancelled = true;
     };
-  }, [activeRoute?._id, fromStopId, toStopId, category, pulseFareBox]);
+  }, [activeRoute?._id, activeFareRule, stops, fromStopId, toStopId, category, pulseFareBox]);
+
+  const handleSyncNow = useCallback(async () => {
+    setSyncing(true);
+    setErrorMsg('');
+    try {
+      const result = await syncOfflineTickets();
+      setPendingCount(result.remaining);
+      if (result.synced > 0 || result.duplicates > 0) {
+        Alert.alert(
+          'Offline Sync Complete',
+          `Synced: ${result.synced} | Duplicates skipped: ${result.duplicates}`
+        );
+      }
+    } catch {
+      setErrorMsg('Still offline. Queued tickets remain safely cached.');
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
 
   const handleSwapStops = useCallback(() => {
     setFromStopId(toStopId);
@@ -121,17 +171,64 @@ export default function TicketingScreen({ onTicketIssued }) {
         totalTicketsIssued: res.data.tripTotals.totalTicketsIssued,
         totalRevenue: res.data.tripTotals.totalRevenue,
       }));
+      // Opportunistically reconcile any queued offline tickets when online
+      syncOfflineTickets()
+        .then((syncRes) => setPendingCount(syncRes.remaining))
+        .catch(() => {});
       onTicketIssued(res.data);
     } catch (err) {
-      setErrorMsg(err.response?.data?.error || 'Could not issue ticket. Please retry.');
+      if (isNetworkFailure(err)) {
+        const localFare = calculateLocalFare({
+          stops,
+          fareRule: activeFareRule,
+          fromStopId,
+          toStopId,
+          passengerCategory: category,
+          passengerCount,
+        });
+        const totalFare = localFare?.totalFare ?? (farePreview?.totalFare ? farePreview.totalFare * passengerCount : 10 * passengerCount);
+        const offlineData = createOfflineTicketPayload({
+          tripId: activeTrip._id,
+          fromStopId,
+          toStopId,
+          passengerCategory: category,
+          passengerCount,
+          fareAmount: totalFare,
+          fareVersionUsed: localFare?.fareVersionUsed ?? 1,
+        });
+        const newPending = await enqueueOfflineTicket(offlineData.ticket);
+        setPendingCount(newPending);
+        setActiveTrip((prev) => ({
+          ...prev,
+          totalTicketsIssued: (prev?.totalTicketsIssued || 0) + passengerCount,
+          totalRevenue: (prev?.totalRevenue || 0) + totalFare,
+        }));
+        onTicketIssued(offlineData);
+      } else {
+        setErrorMsg(err.response?.data?.error || 'Could not issue ticket. Please retry.');
+      }
     } finally {
       setIssuing(false);
     }
-  }, [activeTrip._id, fromStopId, toStopId, category, passengerCount, setActiveTrip, onTicketIssued]);
+  }, [
+    activeTrip._id,
+    activeFareRule,
+    stops,
+    farePreview,
+    fromStopId,
+    toStopId,
+    category,
+    passengerCount,
+    setActiveTrip,
+    onTicketIssued,
+  ]);
 
   const executeEndShift = useCallback(async () => {
     setEndingShift(true);
     try {
+      if (pendingCount > 0) {
+        await syncOfflineTickets().then((r) => setPendingCount(r.remaining)).catch(() => {});
+      }
       const summary = await endShift();
       if (summary) {
         Alert.alert(
@@ -144,7 +241,7 @@ export default function TicketingScreen({ onTicketIssued }) {
     } finally {
       setEndingShift(false);
     }
-  }, [endShift]);
+  }, [endShift, pendingCount]);
 
   const handleEndShift = useCallback(() => {
     Alert.alert(
@@ -172,6 +269,26 @@ export default function TicketingScreen({ onTicketIssued }) {
           Tickets: {activeTrip?.totalTicketsIssued || 0} | Cash: {activeTrip?.totalRevenue || 0} BDT
         </Text>
       </View>
+
+      {pendingCount > 0 ? (
+        <View style={styles.syncBanner}>
+          <Text style={styles.syncText}>Offline Queue: {pendingCount} pending sync</Text>
+          <TouchableOpacity
+            style={styles.syncBtn}
+            onPress={handleSyncNow}
+            disabled={syncing}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Sync offline queued tickets now"
+          >
+            {syncing ? (
+              <ActivityIndicator size="small" color={COLORS.warningText} />
+            ) : (
+              <Text style={styles.syncBtnText}>Sync Now</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       {errorMsg ? (
         <View style={styles.errorBanner} accessibilityRole="alert">
@@ -335,6 +452,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginTop: SPACING.xs,
+  },
+  syncBanner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.warningBg,
+    borderColor: COLORS.warningBorder,
+    borderWidth: 1,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
+  syncText: {
+    color: COLORS.warningText,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  syncBtn: {
+    minHeight: 36,
+    paddingHorizontal: SPACING.md,
+    justifyContent: 'center',
+    borderRadius: RADIUS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.warningText,
+    backgroundColor: COLORS.surface,
+  },
+  syncBtnText: {
+    color: COLORS.warningText,
+    fontSize: 13,
+    fontWeight: '700',
   },
   errorBanner: {
     backgroundColor: COLORS.dangerBg,
