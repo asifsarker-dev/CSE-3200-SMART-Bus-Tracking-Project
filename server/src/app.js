@@ -7,6 +7,8 @@ const routeRoutes = require('./routes/routes');
 const fareRoutes = require('./routes/fares');
 const tripRoutes = require('./routes/trips');
 const ticketRoutes = require('./routes/tickets');
+const sensorRoutes = require('./routes/sensors');
+const reportRoutes = require('./routes/reports');
 
 const app = express();
 
@@ -23,6 +25,9 @@ app.use('/api/routes', routeRoutes);
 app.use('/api/fares', fareRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/tickets', ticketRoutes);
+app.use('/api/sensors', sensorRoutes);
+app.use('/api/buses', sensorRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });

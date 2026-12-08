@@ -68,12 +68,12 @@
 
 | Task ID | Task Description | Req ID | Primary Owner | Reviewer / Auditor | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TSK-501` | Build Passenger Counting simulation engine (Mock sensor events) | `FR-07` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-502` | Implement Live Bus Occupancy calculation & API endpoint | `FR-08` | Galib | Asif | 🟡 `[TODO]` |
+| `TSK-501` | Build Passenger Counting simulation engine (Mock sensor events) | `FR-07` | Galib | Asif | 🟢 `[DONE]` *(In `simulation/sensorSimulator.js` & `server/src/routes/sensors.js`)* |
+| `TSK-502` | Implement Live Bus Occupancy calculation & API endpoint | `FR-08` | Galib | Asif | 🟢 `[DONE]` *(In `server/src/utils/occupancy.js` & `GET /api/buses/occupancy`)* |
 | `TSK-503` | Build Commuter View in Mobile App: Route status & crowd level | `FR-09` | Asif | Galib | 🟡 `[TODO]` |
 | `TSK-504` | Implement Offline Ticket Caching in React Native (`AsyncStorage`) | `NFR-02`| Asif | Galib | 🟡 `[TODO]` |
-| `TSK-505` | Implement Offline Sync reconciliation engine upon reconnection | `NFR-02`| Galib | Asif | 🟡 `[TODO]` |
-| `TSK-506` | Stress-test offline queue conflict resolution and duplicate checks | `TST-03` | Galib | Asif | 🟡 `[TODO]` |
+| `TSK-505` | Implement Offline Sync reconciliation engine upon reconnection | `NFR-02`| Galib | Asif | 🟢 `[DONE]` *(In `POST /api/tickets/sync` in `server/src/routes/tickets.js`)* |
+| `TSK-506` | Stress-test offline queue conflict resolution and duplicate checks | `TST-03` | Galib | Asif | 🟢 `[DONE]` *(Verified in `server/tests/sprint5.test.js`)* |
 
 ---
 
@@ -84,7 +84,7 @@
 | `TSK-601` | Design test suite using Equivalence Partitioning & Boundary Values | `TST-01` | Galib | Asif | 🟡 `[TODO]` |
 | `TSK-602` | Build Requirement Traceability Matrix (`RTM.md`) linking FRs to tests | `RTM-01` | Galib | Asif | 🟡 `[TODO]` |
 | `TSK-603` | Perform User Acceptance Testing (UAT) with real conductor feedback | `TST-04` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's UAT checklist ready in `docs/DEMO_AND_UAT_GUIDE.md`)* |
-| `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟣 `[READY FOR AUDIT]` *(Polished UI, memoization, animations & tokens in `client/`)* |
+| `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟢 `[DONE]` *(Audited by Galib: tokens, memoization, reduced-motion, >=48px targets)* |
 | `TSK-605` | Conduct final code audit, remove debug logs, finalize documentation | `AUD-01` | Galib | Asif | 🟡 `[TODO]` |
 | `TSK-606` | Prepare final presentation slides and demo walkthrough recording | `DEL-01` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's User Manual & Demo script ready in `docs/`; awaiting recording & Galib's slides)* |
 
