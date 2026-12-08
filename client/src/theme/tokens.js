@@ -21,6 +21,9 @@ export const COLORS = {
   dangerBorder: '#FECACA',
   successBg: '#DCFCE7',
   successText: '#166534',
+  warningBg: '#FEF3C7',
+  warningText: '#92400E',
+  warningBorder: '#F59E0B',
   disabledBg: '#94A3B8',
 };
 

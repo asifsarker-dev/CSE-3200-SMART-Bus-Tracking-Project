@@ -17,7 +17,7 @@ import useReducedMotion from '../hooks/useReducedMotion';
 import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 
 // FR-01, POL-01: Conductor login and Bus/Route shift binding with inline validation & animations
-export default function LoginScreen() {
+export default function LoginScreen({ onOpenCommuterView }) {
   const { user, login, startShift, logout } = useAuth();
   const reduceMotion = useReducedMotion();
   const [username, setUsername] = useState('conductor1');
@@ -224,6 +224,17 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </>
           )}
+          {onOpenCommuterView ? (
+            <TouchableOpacity
+              style={styles.commuterBtn}
+              onPress={onOpenCommuterView}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel="Open Commuter Live Bus Crowd View"
+            >
+              <Text style={styles.commuterBtnText}>Commuter View: Check Bus Crowd</Text>
+            </TouchableOpacity>
+          ) : null}
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -343,5 +354,20 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: 15,
     fontWeight: '600',
+  },
+  commuterBtn: {
+    minHeight: TOUCH_TARGET.minHeight,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: SPACING.md,
+    backgroundColor: COLORS.surfaceMuted,
+  },
+  commuterBtnText: {
+    color: COLORS.secondary,
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

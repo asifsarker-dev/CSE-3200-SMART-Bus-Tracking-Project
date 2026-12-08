@@ -5,14 +5,20 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import LoginScreen from './src/screens/LoginScreen';
 import TicketingScreen from './src/screens/TicketingScreen';
 import TicketReceiptScreen from './src/screens/TicketReceiptScreen';
+import CommuterScreen from './src/screens/CommuterScreen';
 import { COLORS } from './src/theme/tokens';
 
 function AppNavigator() {
   const { activeTrip } = useAuth();
   const [lastIssuedTicket, setLastIssuedTicket] = useState(null);
+  const [mode, setMode] = useState('CONDUCTOR');
+
+  if (mode === 'COMMUTER' && !activeTrip) {
+    return <CommuterScreen onBackToConductor={() => setMode('CONDUCTOR')} />;
+  }
 
   if (!activeTrip) {
-    return <LoginScreen />;
+    return <LoginScreen onOpenCommuterView={() => setMode('COMMUTER')} />;
   }
 
   if (lastIssuedTicket) {

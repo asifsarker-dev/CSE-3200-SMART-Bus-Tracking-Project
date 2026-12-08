@@ -70,8 +70,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TSK-501` | Build Passenger Counting simulation engine (Mock sensor events) | `FR-07` | Galib | Asif | 🟢 `[DONE]` *(In `simulation/sensorSimulator.js` & `server/src/routes/sensors.js`)* |
 | `TSK-502` | Implement Live Bus Occupancy calculation & API endpoint | `FR-08` | Galib | Asif | 🟢 `[DONE]` *(In `server/src/utils/occupancy.js` & `GET /api/buses/occupancy`)* |
-| `TSK-503` | Build Commuter View in Mobile App: Route status & crowd level | `FR-09` | Asif | Galib | 🟡 `[TODO]` |
-| `TSK-504` | Implement Offline Ticket Caching in React Native (`AsyncStorage`) | `NFR-02`| Asif | Galib | 🟡 `[TODO]` |
+| `TSK-503` | Build Commuter View in Mobile App: Route status & crowd level | `FR-09` | Asif | Galib | 🟣 `[READY FOR AUDIT]` *(In `client/src/screens/CommuterScreen.js`)* |
+| `TSK-504` | Implement Offline Ticket Caching in React Native (`AsyncStorage`) | `NFR-02`| Asif | Galib | 🟣 `[READY FOR AUDIT]` *(In `client/src/services/offlineQueue.js` & `client/src/utils/offlineFare.js`)* |
 | `TSK-505` | Implement Offline Sync reconciliation engine upon reconnection | `NFR-02`| Galib | Asif | 🟢 `[DONE]` *(In `POST /api/tickets/sync` in `server/src/routes/tickets.js`)* |
 | `TSK-506` | Stress-test offline queue conflict resolution and duplicate checks | `TST-03` | Galib | Asif | 🟢 `[DONE]` *(Verified in `server/tests/sprint5.test.js`)* |
 
