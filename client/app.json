@@ -9,7 +9,9 @@
       "ios"
     ],
     "android": {
-      "package": "com.ruet.cse3200.smartbus"
+      "package": "com.ruet.cse3200.smartbus",
+      "versionCode": 1,
+      "permissions": []
     },
     "plugins": [
       "expo-status-bar"
