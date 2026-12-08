@@ -1,2 +1,3 @@
-// Update this URL to your machine's LAN IP when testing on a physical phone with Expo Go
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:5000/api';
+// Default points to the live HTTPS production API; override with EXPO_PUBLIC_API_URL for local dev
+export const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL || 'https://smartbus.fusiontechbd.com/api';
