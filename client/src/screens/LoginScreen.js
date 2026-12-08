@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,10 +13,13 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import apiClient from '../services/apiClient';
+import useReducedMotion from '../hooks/useReducedMotion';
+import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 
-// FR-01: Conductor login and Bus/Route shift binding
+// FR-01, POL-01: Conductor login and Bus/Route shift binding with inline validation & animations
 export default function LoginScreen() {
   const { user, login, startShift, logout } = useAuth();
+  const reduceMotion = useReducedMotion();
   const [username, setUsername] = useState('conductor1');
   const [password, setPassword] = useState('1234');
   const [routes, setRoutes] = useState([]);
@@ -22,157 +27,321 @@ export default function LoginScreen() {
   const [selectedRouteId, setSelectedRouteId] = useState(null);
   const [selectedBusId, setSelectedBusId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  async function handleLogin() {
-    if (!username.trim() || !password) {
-      Alert.alert('Missing Fields', 'Please enter username and password.');
+  const passwordRef = useRef(null);
+  const fadeAnim = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      fadeAnim.setValue(1);
       return;
     }
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 240,
+      useNativeDriver: true,
+    }).start();
+  }, [user, reduceMotion, fadeAnim]);
+
+  const handleLogin = useCallback(async () => {
+    const trimmed = username.trim();
+    if (!trimmed || !password) {
+      setErrorMsg('Please enter both username and password.');
+      return;
+    }
+    setErrorMsg('');
     setLoading(true);
     try {
-      await login(username.trim(), password);
+      await login(trimmed, password);
       const res = await apiClient.get('/routes');
-      setRoutes(res.data.routes || []);
-      setBuses(res.data.buses || []);
-      if (res.data.routes?.[0]) setSelectedRouteId(res.data.routes[0]._id);
-      if (res.data.buses?.[0]) setSelectedBusId(res.data.buses[0]._id);
+      const fetchedRoutes = res.data.routes || [];
+      const fetchedBuses = res.data.buses || [];
+      setRoutes(fetchedRoutes);
+      setBuses(fetchedBuses);
+      if (fetchedRoutes[0]) setSelectedRouteId(fetchedRoutes[0]._id);
+      if (fetchedBuses[0]) setSelectedBusId(fetchedBuses[0]._id);
     } catch (err) {
-      Alert.alert('Login Failed', err.response?.data?.error || 'Could not reach server.');
+      setErrorMsg(err.response?.data?.error || 'Could not reach server. Check your connection.');
     } finally {
       setLoading(false);
     }
-  }
+  }, [username, password, login]);
 
-  async function handleStartShift() {
+  const handleStartShift = useCallback(async () => {
     if (!selectedBusId || !selectedRouteId) {
-      Alert.alert('Selection Required', 'Please select both a bus and a route.');
+      setErrorMsg('Please select both a bus and a route before starting.');
       return;
     }
+    setErrorMsg('');
     setLoading(true);
     try {
       await startShift({ busId: selectedBusId, routeId: selectedRouteId, direction: 'UP' });
     } catch (err) {
-      Alert.alert('Cannot Start Shift', err.response?.data?.error || 'Shift start failed.');
+      setErrorMsg(err.response?.data?.error || 'Shift start failed. Please try again.');
     } finally {
       setLoading(false);
     }
-  }
+  }, [selectedBusId, selectedRouteId, startShift]);
+
+  const handleLogout = useCallback(() => {
+    setErrorMsg('');
+    logout();
+  }, [logout]);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Smart Bus E-Ticketing</Text>
-      <Text style={styles.subtitle}>Conductor Portal (CSE 3200)</Text>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>Smart Bus E-Ticketing</Text>
+        <Text style={styles.subtitle}>Conductor Portal (CSE 3200)</Text>
 
-      {!user ? (
-        <View style={styles.card}>
-          <Text style={styles.label}>Username</Text>
-          <TextInput
-            style={styles.input}
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            placeholder="Enter conductor username"
-          />
+        {errorMsg ? (
+          <View style={styles.errorBanner} accessibilityRole="alert">
+            <Text style={styles.errorText}>{errorMsg}</Text>
+          </View>
+        ) : null}
 
-          <Text style={styles.label}>Password / PIN</Text>
-          <TextInput
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            placeholder="Enter password"
-          />
+        <Animated.View style={[styles.card, { opacity: fadeAnim }]}>
+          {!user ? (
+            <>
+              <Text style={styles.label}>Username</Text>
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                placeholder="Enter conductor username"
+                placeholderTextColor={COLORS.textMuted}
+                accessibilityLabel="Conductor username"
+              />
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleLogin} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.btnText}>Log In</Text>}
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Welcome, {user.name}</Text>
-          <Text style={styles.label}>Select Bus</Text>
-          {buses.map((bus) => (
-            <TouchableOpacity
-              key={bus._id}
-              style={[styles.optionBtn, selectedBusId === bus._id && styles.optionSelected]}
-              onPress={() => setSelectedBusId(bus._id)}
-            >
-              <Text style={selectedBusId === bus._id ? styles.optionTextSelected : styles.optionText}>
-                {bus.registrationNumber} ({bus.seatingCapacity} seats)
-              </Text>
-            </TouchableOpacity>
-          ))}
+              <Text style={styles.label}>Password / PIN</Text>
+              <TextInput
+                ref={passwordRef}
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                placeholder="Enter password"
+                placeholderTextColor={COLORS.textMuted}
+                accessibilityLabel="Conductor password or PIN"
+              />
 
-          <Text style={styles.label}>Select Route</Text>
-          {routes.map((route) => (
-            <TouchableOpacity
-              key={route._id}
-              style={[styles.optionBtn, selectedRouteId === route._id && styles.optionSelected]}
-              onPress={() => setSelectedRouteId(route._id)}
-            >
-              <Text style={selectedRouteId === route._id ? styles.optionTextSelected : styles.optionText}>
-                {route.routeCode}: {route.routeName}
-              </Text>
-            </TouchableOpacity>
-          ))}
+              <TouchableOpacity
+                style={[styles.primaryBtn, loading && styles.btnDisabled]}
+                onPress={handleLogin}
+                disabled={loading}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Log in to conductor portal"
+              >
+                {loading ? (
+                  <ActivityIndicator color={COLORS.textInverse} />
+                ) : (
+                  <Text style={styles.btnText}>Log In</Text>
+                )}
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <Text style={styles.sectionTitle}>Welcome, {user.name}</Text>
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleStartShift} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.btnText}>Start Shift</Text>}
-          </TouchableOpacity>
+              <Text style={styles.label}>Select Bus</Text>
+              {buses.map((bus) => {
+                const isSelected = selectedBusId === bus._id;
+                return (
+                  <TouchableOpacity
+                    key={bus._id}
+                    style={[styles.optionBtn, isSelected && styles.optionSelected]}
+                    onPress={() => setSelectedBusId(bus._id)}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Bus ${bus.registrationNumber}, ${bus.seatingCapacity} seats`}
+                    accessibilityState={{ selected: isSelected }}
+                  >
+                    <Text style={isSelected ? styles.optionTextSelected : styles.optionText}>
+                      {bus.registrationNumber} ({bus.seatingCapacity} seats)
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
 
-          <TouchableOpacity style={styles.secondaryBtn} onPress={logout}>
-            <Text style={styles.secondaryBtnText}>Switch Account</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </ScrollView>
+              <Text style={styles.label}>Select Route</Text>
+              {routes.map((route) => {
+                const isSelected = selectedRouteId === route._id;
+                return (
+                  <TouchableOpacity
+                    key={route._id}
+                    style={[styles.optionBtn, isSelected && styles.optionSelected]}
+                    onPress={() => setSelectedRouteId(route._id)}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Route ${route.routeCode}: ${route.routeName}`}
+                    accessibilityState={{ selected: isSelected }}
+                  >
+                    <Text style={isSelected ? styles.optionTextSelected : styles.optionText}>
+                      {route.routeCode}: {route.routeName}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              <TouchableOpacity
+                style={[styles.primaryBtn, loading && styles.btnDisabled]}
+                onPress={handleStartShift}
+                disabled={loading}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Start active bus shift"
+              >
+                {loading ? (
+                  <ActivityIndicator color={COLORS.textInverse} />
+                ) : (
+                  <Text style={styles.btnText}>Start Shift</Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.secondaryBtn}
+                onPress={handleLogout}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Switch conductor account"
+              >
+                <Text style={styles.secondaryBtnText}>Switch Account</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </Animated.View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 20, justifyContent: 'center', backgroundColor: '#F4F6F8' },
-  title: { fontSize: 26, fontWeight: '700', color: '#0F172A', textAlign: 'center' },
-  subtitle: { fontSize: 14, color: '#475569', textAlign: 'center', marginBottom: 24 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 18, elevation: 2 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
-  label: { fontSize: 14, fontWeight: '600', color: '#1E293B', marginTop: 10, marginBottom: 6 },
+  flex: { flex: 1 },
+  container: {
+    flexGrow: 1,
+    padding: SPACING.xl,
+    justifyContent: 'center',
+    backgroundColor: COLORS.background,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 14,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    marginBottom: SPACING.xl,
+  },
+  errorBanner: {
+    backgroundColor: COLORS.dangerBg,
+    borderColor: COLORS.dangerBorder,
+    borderWidth: 1,
+    borderRadius: RADIUS.sm,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  errorText: {
+    color: COLORS.danger,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    padding: 18,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.md,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: 10,
+    marginBottom: 6,
+  },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    minHeight: 48,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    minHeight: TOUCH_TARGET.minHeight,
     fontSize: 16,
-    color: '#0F172A',
-    backgroundColor: '#FFFFFF',
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.surface,
   },
   optionBtn: {
-    minHeight: 48,
+    minHeight: TOUCH_TARGET.minHeight,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.sm,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    marginBottom: 8,
-    backgroundColor: '#F8FAFC',
+    borderColor: COLORS.border,
+    marginBottom: SPACING.sm,
+    backgroundColor: COLORS.surfaceMuted,
   },
-  optionSelected: { backgroundColor: '#1D4ED8', borderColor: '#1D4ED8' },
-  optionText: { fontSize: 15, color: '#0F172A', fontWeight: '500' },
-  optionTextSelected: { fontSize: 15, color: '#FFFFFF', fontWeight: '700' },
+  optionSelected: {
+    backgroundColor: COLORS.secondary,
+    borderColor: COLORS.secondary,
+  },
+  optionText: {
+    fontSize: 15,
+    color: COLORS.textPrimary,
+    fontWeight: '500',
+  },
+  optionTextSelected: {
+    fontSize: 15,
+    color: COLORS.textInverse,
+    fontWeight: '700',
+  },
   primaryBtn: {
     minHeight: 52,
-    borderRadius: 10,
-    backgroundColor: '#0F766E',
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: SPACING.lg,
   },
-  btnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  btnDisabled: {
+    backgroundColor: COLORS.disabledBg,
+  },
+  btnText: {
+    color: COLORS.textInverse,
+    fontSize: 16,
+    fontWeight: '700',
+  },
   secondaryBtn: {
-    minHeight: 48,
+    minHeight: TOUCH_TARGET.minHeight,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
   },
-  secondaryBtnText: { color: '#475569', fontSize: 15, fontWeight: '600' },
+  secondaryBtnText: {
+    color: COLORS.textMuted,
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });

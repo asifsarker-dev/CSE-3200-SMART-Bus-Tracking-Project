@@ -1,29 +1,73 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
+import useReducedMotion from '../hooks/useReducedMotion';
+import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 
-// FR-03, VAL-01: High-contrast digital ticket receipt with QR code
+// FR-03, VAL-01, POL-01: High-contrast digital ticket receipt with smooth entrance animation
 export default function TicketReceiptScreen({ ticketData, onDone }) {
   const { ticket, qrPayload } = ticketData;
+  const reduceMotion = useReducedMotion();
+
+  const scaleAnim = useRef(new Animated.Value(reduceMotion ? 1 : 0.94)).current;
+  const opacityAnim = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      scaleAnim.setValue(1);
+      opacityAnim.setValue(1);
+      return;
+    }
+    Animated.parallel([
+      Animated.timing(opacityAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 7,
+        tension: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [reduceMotion, scaleAnim, opacityAnim]);
 
   return (
     <View style={styles.container}>
-      <View style={styles.receiptCard}>
+      <Animated.View
+        style={[
+          styles.receiptCard,
+          { opacity: opacityAnim, transform: [{ scale: scaleAnim }] },
+        ]}
+      >
         <Text style={styles.badge}>DIGITAL E-TICKET (VALID)</Text>
         <Text style={styles.fare}>{ticket.fareAmount} BDT</Text>
         <Text style={styles.routeText}>
-          {ticket.fromStopId} → {ticket.toStopId} ({ticket.passengerCategory})
+          {ticket.fromStopId} → {ticket.toStopId} ({ticket.passengerCategory}
+          {ticket.passengerCount > 1 ? ` × ${ticket.passengerCount}` : ''})
         </Text>
 
         <View style={styles.qrWrapper}>
-          <QRCode value={qrPayload || ticket.ticketUuid} size={180} color="#0F172A" backgroundColor="#FFFFFF" />
+          <QRCode
+            value={qrPayload || ticket.ticketUuid}
+            size={180}
+            color={COLORS.textPrimary}
+            backgroundColor={COLORS.surface}
+          />
         </View>
 
         <Text style={styles.uuid}>ID: {ticket.ticketUuid}</Text>
         <Text style={styles.meta}>Issued: {new Date(ticket.issuedAt).toLocaleString()}</Text>
-      </View>
+      </Animated.View>
 
-      <TouchableOpacity style={styles.doneBtn} onPress={onDone}>
+      <TouchableOpacity
+        style={styles.doneBtn}
+        onPress={onDone}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Return to ticketing screen to issue next ticket"
+      >
         <Text style={styles.doneBtnText}>Issue Next Ticket</Text>
       </TouchableOpacity>
     </View>
@@ -31,36 +75,71 @@ export default function TicketReceiptScreen({ ticketData, onDone }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, justifyContent: 'center', backgroundColor: '#F4F6F8' },
+  container: {
+    flex: 1,
+    padding: SPACING.xl,
+    justifyContent: 'center',
+    backgroundColor: COLORS.background,
+  },
   receiptCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
     padding: 22,
     alignItems: 'center',
     elevation: 3,
   },
   badge: {
-    backgroundColor: '#DCFCE7',
-    color: '#166534',
+    backgroundColor: COLORS.successBg,
+    color: COLORS.successText,
     fontWeight: '800',
     fontSize: 13,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: RADIUS.pill,
     marginBottom: 10,
   },
-  fare: { fontSize: 32, fontWeight: '800', color: '#0F172A' },
-  routeText: { fontSize: 15, fontWeight: '600', color: '#334155', marginTop: 4, marginBottom: 18 },
-  qrWrapper: { padding: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10 },
-  uuid: { fontSize: 12, color: '#475569', marginTop: 14, fontWeight: '600' },
-  meta: { fontSize: 12, color: '#64748B', marginTop: 4 },
+  fare: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+  },
+  routeText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: SPACING.xs,
+    marginBottom: 18,
+    textAlign: 'center',
+  },
+  qrWrapper: {
+    padding: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    borderRadius: RADIUS.md,
+  },
+  uuid: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    marginTop: 14,
+    fontWeight: '600',
+  },
+  meta: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    marginTop: SPACING.xs,
+  },
   doneBtn: {
-    minHeight: 54,
-    borderRadius: 12,
-    backgroundColor: '#1D4ED8',
+    minHeight: TOUCH_TARGET.primaryHeight,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.secondary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: SPACING.xl,
   },
-  doneBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  doneBtnText: {
+    color: COLORS.textInverse,
+    fontSize: 16,
+    fontWeight: '700',
+  },
 });

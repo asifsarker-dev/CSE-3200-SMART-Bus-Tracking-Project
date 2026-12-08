@@ -83,10 +83,10 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TSK-601` | Design test suite using Equivalence Partitioning & Boundary Values | `TST-01` | Galib | Asif | 🟡 `[TODO]` |
 | `TSK-602` | Build Requirement Traceability Matrix (`RTM.md`) linking FRs to tests | `RTM-01` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-603` | Perform User Acceptance Testing (UAT) with real conductor feedback | `TST-04` | Asif & Galib | Both | 🟡 `[TODO]` |
-| `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟡 `[TODO]` |
+| `TSK-603` | Perform User Acceptance Testing (UAT) with real conductor feedback | `TST-04` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's UAT checklist ready in `docs/DEMO_AND_UAT_GUIDE.md`)* |
+| `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟣 `[READY FOR AUDIT]` *(Polished UI, memoization, animations & tokens in `client/`)* |
 | `TSK-605` | Conduct final code audit, remove debug logs, finalize documentation | `AUD-01` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-606` | Prepare final presentation slides and demo walkthrough recording | `DEL-01` | Asif & Galib | Both | 🟡 `[TODO]` |
+| `TSK-606` | Prepare final presentation slides and demo walkthrough recording | `DEL-01` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's User Manual & Demo script ready in `docs/`; awaiting recording & Galib's slides)* |
 
 ---
 

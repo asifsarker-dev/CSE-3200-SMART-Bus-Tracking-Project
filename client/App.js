@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import LoginScreen from './src/screens/LoginScreen';
 import TicketingScreen from './src/screens/TicketingScreen';
 import TicketReceiptScreen from './src/screens/TicketReceiptScreen';
+import { COLORS } from './src/theme/tokens';
 
 function AppNavigator() {
   const { activeTrip } = useAuth();
@@ -38,5 +39,5 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F4F6F8' },
+  root: { flex: 1, backgroundColor: COLORS.background },
 });
