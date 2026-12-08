@@ -21,8 +21,8 @@
 | `FR-07` | Simulated Passenger Counter Ingestion | `SRS.md §3.1`, `SYSTEM_DESIGN.md §4.3` | `simulation/sensorSimulator.js`, `server/src/routes/sensors.js`, `models/PassengerCount.js` | `sprint5.test.js` (`FR-07`) | `6eb34fe` | 🟢 Implemented & Tested |
 | `FR-08` | Real-Time Bus Occupancy & Capacity | `SRS.md §3.1`, `SYSTEM_DESIGN.md §2.2` | `server/src/utils/occupancy.js`, `server/src/routes/sensors.js` (`GET /occupancy`) | `sprint5.test.js` (`FR-08`), `boundaryAndEquivalence.test.js` (`BVA-02`) | `6eb34fe` | 🟢 Implemented & Tested |
 | `FR-09` | Commuter Live Route & Crowd View | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1` | `server/src/routes/sensors.js` (`GET /occupancy`), `routes.js`, `CommuterScreen.js` | `sprint5.test.js` (`FR-08 / FR-09`) | `6eb34fe`, `457cf15` | 🟢 Implemented & Audited (`TSK-503`) |
-| `FR-10` | Conductor Shift Summary & Settlement | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1.2` | `server/src/routes/trips.js` (`POST /:tripId/end`), `TicketingScreen.js` | `thinSlice.test.js` (`VAL-01`) | `b5b5529`, `0c99fca` | 🟢 Implemented & Tested |
-| `FR-11` | Fleet Operator Revenue Leakage Audit | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1.2` | `server/src/routes/reports.js` (`GET /api/reports/audit`) | `sprint5.test.js` (`FR-11`) | `6eb34fe` | 🟢 Implemented & Tested |
+| `FR-10` | Conductor Shift Summary & Settlement | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1.2` | `server/src/routes/trips.js` (`POST /:tripId/end`), `TicketingScreen.js`, `ShiftHistoryScreen.js` | `thinSlice.test.js` (`VAL-01`) | `b5b5529`, `0c99fca` | 🟢 Implemented & Tested |
+| `FR-11` | Fleet Operator Revenue Leakage Audit | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1.2` | `server/src/routes/reports.js` (`GET /api/reports/audit`), `ShiftHistoryScreen.js` | `sprint5.test.js` (`FR-11`) | `6eb34fe` | 🟢 Implemented & Tested |
 | `FR-12` | Interactive Simulation Controller | `SRS.md §3.1`, `SYSTEM_DESIGN.md §1.2` | `simulation/sensorSimulator.js` (CLI `--rush` & stop generator) | `sprint5.test.js` (`FR-07`) | `6eb34fe` | 🟢 CLI Simulator Ready |
 
 ---
@@ -36,7 +36,7 @@
 | `NFR-03` | Security & Data Integrity | JWT (`auth.js`), bcrypt, Zod + NoSQL sanitization (`validate.js`), HMAC-SHA256 (`crypto.js`) | `thinSlice.test.js` (`SEC-01`, `FR-03`) | 🟢 Implemented & Tested |
 | `NFR-04` | Usability & Physical Ergonomics | `TOUCH_TARGET.minHeight = 48`, `primaryHeight = 56`, WCAG AA `COLORS` (`tokens.js`) | Audited in `TSK-604` (`0c99fca`) | 🟢 Audited |
 | `NFR-05` | Maintainability & Code Quality | Modular `client/`, `server/`, `simulation/` + 3 Jest test suites (21 tests passing) | `npm test` (`thinSlice`, `sprint5`, `boundaryAndEquivalence`) | 🟢 Verified |
-| `NFR-06` | Portability & Extensibility | Expo SDK 51 managed workflow (`client/app.json`, `client/package.json`) | `client/` configuration | 🟢 Verified |
+| `NFR-06` | Portability & Extensibility | Expo SDK 58 managed workflow (`client/app.json`, `client/package.json`) | `client/` configuration | 🟢 Verified |
 
 ---
 

@@ -16,7 +16,7 @@
 
 ### Mobile Application (Conductor Portal)
 - **OS:** Android 8.0+ or iOS 14.0+
-- **Runtime:** Expo Go app (SDK 51) or Android Studio Emulator
+- **Runtime:** Expo Go app (SDK 58) or Android Studio Emulator
 
 ---
 
@@ -68,6 +68,11 @@ npx expo start
 1. At the end of the route shift, tap **End Shift & Settle**.
 2. Confirm the prompt (**End Shift**) to prevent accidental closure.
 3. The system locks the trip and displays the final **Tickets Issued** and **Total Revenue (BDT)** summary.
+
+### Step 5: View Shift History & Leakage Audit (`FR-10`, `FR-11`)
+1. Tap **History** in the ticketing header (or **View Shift History & Audit** after logging in).
+2. View total sessions, total tickets, total collected BDT, and per-shift revenue vs. sensor boarding discrepancy (`No Leakage`, `Low Risk`, `High Risk`).
+3. Pull down to refresh live session totals.
 
 ---
 

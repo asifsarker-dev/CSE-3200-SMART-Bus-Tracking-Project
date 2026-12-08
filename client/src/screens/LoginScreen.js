@@ -17,7 +17,7 @@ import useReducedMotion from '../hooks/useReducedMotion';
 import { COLORS, RADIUS, SPACING, TOUCH_TARGET } from '../theme/tokens';
 
 // FR-01, POL-01: Conductor login and Bus/Route shift binding with inline validation & animations
-export default function LoginScreen({ onOpenCommuterView }) {
+export default function LoginScreen({ onOpenCommuterView, onOpenHistory }) {
   const { user, login, startShift, logout } = useAuth();
   const reduceMotion = useReducedMotion();
   const [username, setUsername] = useState('conductor1');
@@ -222,6 +222,18 @@ export default function LoginScreen({ onOpenCommuterView }) {
               >
                 <Text style={styles.secondaryBtnText}>Switch Account</Text>
               </TouchableOpacity>
+
+              {onOpenHistory ? (
+                <TouchableOpacity
+                  style={styles.commuterBtn}
+                  onPress={onOpenHistory}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityLabel="View shift collection history and audit"
+                >
+                  <Text style={styles.commuterBtnText}>View Shift History &amp; Audit</Text>
+                </TouchableOpacity>
+              ) : null}
             </>
           )}
           {onOpenCommuterView ? (

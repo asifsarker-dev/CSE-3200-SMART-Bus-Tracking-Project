@@ -31,6 +31,8 @@ router.get('/audit', requireAuth, async (req, res, next) => {
         tripId: trip._id,
         busId: trip.busId,
         status: trip.status,
+        startTime: trip.startTime || null,
+        endTime: trip.endTime || null,
         totalSensorBoardings: counted,
         totalSensorAlightings: trip.totalSensorAlightings || 0,
         totalTicketsIssued: ticketed,

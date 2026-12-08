@@ -30,7 +30,7 @@ function isNetworkFailure(err) {
 }
 
 // FR-02, FR-03, FR-05, FR-06, FR-10, NFR-02, POL-01: Stop-to-stop fare selection, offline cache & sync
-export default function TicketingScreen({ onTicketIssued }) {
+export default function TicketingScreen({ onTicketIssued, onOpenHistory }) {
   const { activeTrip, activeRoute, activeFareRule, setActiveTrip, endShift } = useAuth();
   const reduceMotion = useReducedMotion();
   const stops = useMemo(() => activeRoute?.stops || [], [activeRoute?.stops]);
@@ -262,9 +262,22 @@ export default function TicketingScreen({ onTicketIssued }) {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headerCard}>
-        <Text style={styles.routeTitle}>
-          {activeRoute?.routeCode}: {activeRoute?.routeName}
-        </Text>
+        <View style={styles.headerTopRow}>
+          <Text style={styles.routeTitle}>
+            {activeRoute?.routeCode}: {activeRoute?.routeName}
+          </Text>
+          {onOpenHistory ? (
+            <TouchableOpacity
+              style={styles.historyBtn}
+              onPress={onOpenHistory}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel="View shift collection history"
+            >
+              <Text style={styles.historyBtnText}>History</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
         <Text style={styles.shiftStats}>
           Tickets: {activeTrip?.totalTicketsIssued || 0} | Cash: {activeTrip?.totalRevenue || 0} BDT
         </Text>
@@ -442,9 +455,29 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     marginBottom: 14,
   },
+  headerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
   routeTitle: {
     color: COLORS.textInverse,
     fontSize: 17,
+    fontWeight: '700',
+    flex: 1,
+  },
+  historyBtn: {
+    minHeight: 36,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.secondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  historyBtnText: {
+    color: COLORS.textInverse,
+    fontSize: 13,
     fontWeight: '700',
   },
   shiftStats: {

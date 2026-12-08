@@ -6,19 +6,30 @@ import LoginScreen from './src/screens/LoginScreen';
 import TicketingScreen from './src/screens/TicketingScreen';
 import TicketReceiptScreen from './src/screens/TicketReceiptScreen';
 import CommuterScreen from './src/screens/CommuterScreen';
+import ShiftHistoryScreen from './src/screens/ShiftHistoryScreen';
 import { COLORS } from './src/theme/tokens';
 
 function AppNavigator() {
-  const { activeTrip } = useAuth();
+  const { activeTrip, user } = useAuth();
   const [lastIssuedTicket, setLastIssuedTicket] = useState(null);
   const [mode, setMode] = useState('CONDUCTOR');
+  const [showHistory, setShowHistory] = useState(false);
+
+  if (showHistory && user) {
+    return <ShiftHistoryScreen onBack={() => setShowHistory(false)} />;
+  }
 
   if (mode === 'COMMUTER' && !activeTrip) {
     return <CommuterScreen onBackToConductor={() => setMode('CONDUCTOR')} />;
   }
 
   if (!activeTrip) {
-    return <LoginScreen onOpenCommuterView={() => setMode('COMMUTER')} />;
+    return (
+      <LoginScreen
+        onOpenCommuterView={() => setMode('COMMUTER')}
+        onOpenHistory={() => setShowHistory(true)}
+      />
+    );
   }
 
   if (lastIssuedTicket) {
@@ -30,7 +41,12 @@ function AppNavigator() {
     );
   }
 
-  return <TicketingScreen onTicketIssued={setLastIssuedTicket} />;
+  return (
+    <TicketingScreen
+      onTicketIssued={setLastIssuedTicket}
+      onOpenHistory={() => setShowHistory(true)}
+    />
+  );
 }
 
 export default function App() {
