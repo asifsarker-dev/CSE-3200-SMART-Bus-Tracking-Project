@@ -4,9 +4,15 @@
     "slug": "smart-bus-e-ticketing",
     "version": "1.0.0",
     "orientation": "portrait",
-    "platforms": ["android", "ios"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "android": {
       "package": "com.ruet.cse3200.smartbus"
-    }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
