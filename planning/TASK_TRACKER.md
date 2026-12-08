@@ -70,8 +70,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TSK-501` | Build Passenger Counting simulation engine (Mock sensor events) | `FR-07` | Galib | Asif | 🟢 `[DONE]` *(In `simulation/sensorSimulator.js` & `server/src/routes/sensors.js`)* |
 | `TSK-502` | Implement Live Bus Occupancy calculation & API endpoint | `FR-08` | Galib | Asif | 🟢 `[DONE]` *(In `server/src/utils/occupancy.js` & `GET /api/buses/occupancy`)* |
-| `TSK-503` | Build Commuter View in Mobile App: Route status & crowd level | `FR-09` | Asif | Galib | 🟣 `[READY FOR AUDIT]` *(In `client/src/screens/CommuterScreen.js`)* |
-| `TSK-504` | Implement Offline Ticket Caching in React Native (`AsyncStorage`) | `NFR-02`| Asif | Galib | 🟣 `[READY FOR AUDIT]` *(In `client/src/services/offlineQueue.js` & `client/src/utils/offlineFare.js`)* |
+| `TSK-503` | Build Commuter View in Mobile App: Route status & crowd level | `FR-09` | Asif | Galib | 🟢 `[DONE]` *(Audited by Galib; fixed public `GET /api/routes` access)* |
+| `TSK-504` | Implement Offline Ticket Caching in React Native (`AsyncStorage`) | `NFR-02`| Asif | Galib | 🟢 `[DONE]` *(Audited by Galib: `offlineQueue.js` & `offlineFare.js`)* |
 | `TSK-505` | Implement Offline Sync reconciliation engine upon reconnection | `NFR-02`| Galib | Asif | 🟢 `[DONE]` *(In `POST /api/tickets/sync` in `server/src/routes/tickets.js`)* |
 | `TSK-506` | Stress-test offline queue conflict resolution and duplicate checks | `TST-03` | Galib | Asif | 🟢 `[DONE]` *(Verified in `server/tests/sprint5.test.js`)* |
 
@@ -85,8 +85,8 @@
 | `TSK-602` | Build Requirement Traceability Matrix (`RTM.md`) linking FRs to tests | `RTM-01` | Galib | Asif | 🟢 `[DONE]` *(In `docs/RTM.md`)* |
 | `TSK-603` | Perform User Acceptance Testing (UAT) with real conductor feedback | `TST-04` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's UAT checklist ready in `docs/DEMO_AND_UAT_GUIDE.md`)* |
 | `TSK-604` | Optimize mobile performance, UI responsive states, and polish | `POL-01` | Asif | Galib | 🟢 `[DONE]` *(Audited by Galib: tokens, memoization, reduced-motion, >=48px targets)* |
-| `TSK-605` | Conduct final code audit, remove debug logs, finalize documentation | `AUD-01` | Galib | Asif | 🟡 `[TODO]` |
-| `TSK-606` | Prepare final presentation slides and demo walkthrough recording | `DEL-01` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Asif's User Manual & Demo script ready in `docs/`; awaiting recording & Galib's slides)* |
+| `TSK-605` | Conduct final code audit, remove debug logs, finalize documentation | `AUD-01` | Galib | Asif | 🟢 `[DONE]` *(Final audit passed; `docs/RTM.md` finalized)* |
+| `TSK-606` | Prepare final presentation slides and demo walkthrough recording | `DEL-01` | Asif & Galib | Both | 🔵 `[IN PROGRESS]` *(Slides in `docs/PRESENTATION_SLIDES.md` & User Manual/Demo script in `docs/`; awaiting video recording)* |
 
 ---
 
