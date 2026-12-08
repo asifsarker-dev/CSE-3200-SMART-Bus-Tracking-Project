@@ -3,23 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Commuter Field Survey | Smart Bus E-Ticketing (CSE 3200)</title>
+  <title>Commuter Survey — CSE 3200</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f5f5f5;
       --surface: #ffffff;
-      --header: #0f172a;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --secondary: #1e40af;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --border-soft: #e2e8f0;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --danger-bg: #fef2f2;
-      --danger-text: #b91c1c;
+      --ink: #111111;
+      --muted: #525252;
+      --border: #d4d4d4;
+      --border-light: #e5e5e5;
+      --accent: #111111;
+      --accent-hover: #262626;
     }
 
     * { box-sizing: border-box; }
@@ -28,135 +22,128 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.5;
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.45;
     }
 
     .topbar {
-      background: var(--header);
-      color: #ffffff;
-      padding: 18px 20px;
-      border-bottom: 3px solid var(--primary);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
     }
 
     .topbar-inner {
-      max-width: 820px;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #cbd5e1;
-    }
-
-    .course-tag {
+    .meta-tag {
       font-size: 12px;
       font-weight: 600;
-      color: #99f6e4;
-      border: 1px solid #334155;
-      padding: 4px 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
       border-radius: 4px;
-      background: #1e293b;
+      white-space: nowrap;
     }
 
     .container {
-      max-width: 820px;
-      margin: 22px auto 40px;
+      max-width: 760px;
+      margin: 20px auto 36px;
       padding: 0 16px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 22px;
-      margin-bottom: 18px;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 14px;
     }
 
-    .card-title {
-      margin: 0 0 4px;
-      font-size: 17px;
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--text);
-    }
-
-    .card-sub {
-      margin: 0 0 16px;
-      font-size: 13.5px;
-      color: var(--muted);
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
-    @media (max-width: 620px) {
+    @media (max-width: 600px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     label {
       display: block;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 5px;
+      color: var(--ink);
+      margin-bottom: 4px;
     }
 
     input, select, textarea {
       width: 100%;
       min-height: 44px;
-      padding: 9px 12px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 4px;
       font-family: inherit;
-      font-size: 14.5px;
-      color: var(--text);
-      background: #ffffff;
-      transition: border-color 0.15s ease;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
     }
 
     textarea {
-      min-height: 84px;
+      min-height: 76px;
       resize: vertical;
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid #93c5fd;
+      outline: 2px solid var(--ink);
       outline-offset: 1px;
-      border-color: var(--secondary);
+      border-color: var(--ink);
     }
 
     .btn-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-top: 4px;
     }
@@ -165,64 +152,63 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       min-height: 44px;
       padding: 0 18px;
-      border-radius: 6px;
+      border-radius: 4px;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      border: 1px solid var(--ink);
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: var(--accent);
       color: #ffffff;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      background: var(--accent-hover);
     }
 
     .btn-primary:disabled {
-      opacity: 0.65;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     .btn-outline {
       background: #ffffff;
-      color: var(--secondary);
+      color: var(--ink);
       border-color: var(--border);
     }
 
     .btn-outline:hover {
-      background: #f8fafc;
-      border-color: var(--secondary);
+      background: #f5f5f5;
+      border-color: var(--ink);
     }
 
     .alert {
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 13px;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: none;
     }
 
     .alert.success {
       display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid #86efac;
+      background: #f5f5f5;
+      color: var(--ink);
+      border: 1px solid var(--ink);
     }
 
     .alert.error {
       display: block;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
     }
 
     .responses-panel {
@@ -243,34 +229,34 @@
 
     .unlock-bar .field {
       flex: 1;
-      min-width: 200px;
+      min-width: 180px;
       margin-bottom: 0;
     }
 
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 4px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
       background: #ffffff;
     }
 
     th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border-soft);
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-light);
       text-align: left;
       vertical-align: top;
     }
 
     th {
-      background: #f8fafc;
+      background: #fafafa;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink);
       white-space: nowrap;
     }
 
@@ -280,27 +266,21 @@
 
     .pill {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 12px;
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-size: 11.5px;
       font-weight: 600;
-      background: #e2e8f0;
-      color: #1e293b;
+      color: var(--ink);
+      background: #fafafa;
       white-space: nowrap;
     }
 
     .count-note {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       margin-bottom: 8px;
       font-weight: 600;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 12px;
     }
   </style>
 </head>
@@ -308,7 +288,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#99f6e4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 6v6" />
           <path d="M15 6v6" />
           <path d="M2 12h19.6" />
@@ -317,19 +297,17 @@
           <path d="M9 18h5" />
           <circle cx="16" cy="18" r="2" />
         </svg>
-        <div>
-          <h1>Public Bus Commuter Field Survey</h1>
-          <p>Smart Public Bus E-Ticketing &amp; Passenger Counting System</p>
-        </div>
+        <h1>Smart Bus Commuter Survey</h1>
       </div>
-      <span class="course-tag">RUET CSE 3200 &bull; Stage 2 Field Work</span>
+      <span class="meta-tag">RUET &bull; CSE 3200</span>
     </div>
   </header>
 
   <main class="container">
     <section class="card" aria-labelledby="form-heading">
-      <h2 id="form-heading" class="card-title">Traveller Feedback Form</h2>
-      <p class="card-sub">Short field survey for local bus commuters (Talaimari &ndash; Zero Point &ndash; Railgate route).</p>
+      <div class="section-head">
+        <h2 id="form-heading">Feedback Form</h2>
+      </div>
 
       <div id="form-alert" class="alert" role="alert"></div>
 
@@ -337,11 +315,11 @@
         <div class="grid-2">
           <div class="field">
             <label for="studentId">Student / Commuter ID</label>
-            <input id="studentId" name="studentId" type="text" placeholder="e.g. 2203133" required />
+            <input id="studentId" name="studentId" type="text" required />
           </div>
           <div class="field">
-            <label for="name">Full Name</label>
-            <input id="name" name="name" type="text" placeholder="e.g. Md Abdullah Al Ahad" required />
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" required />
           </div>
         </div>
 
@@ -356,7 +334,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="mainIssue">Primary Issue Faced</label>
+            <label for="mainIssue">Primary Issue</label>
             <select id="mainIssue" name="mainIssue">
               <option value="Change / Fare Dispute">Change / Fare Dispute</option>
               <option value="No Crowd Info">No Crowd Info</option>
@@ -370,41 +348,27 @@
 
         <div class="field">
           <label for="feedback">Feedback / Suggestion</label>
-          <textarea id="feedback" name="feedback" placeholder="Share a brief comment on current bus ticketing or digital E-ticketing..." required></textarea>
+          <textarea id="feedback" name="feedback" required></textarea>
         </div>
 
         <div class="btn-row">
-          <button type="submit" id="submit-btn" class="btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 2 11 13" />
-              <path d="m22 2-7 20-4-9-9-4Z" />
-            </svg>
-            Submit Feedback
-          </button>
-
-          <button type="button" id="toggle-responses-btn" class="btn-outline" aria-expanded="false">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 3v18h18" />
-              <path d="M18 17V9" />
-              <path d="M13 17V5" />
-              <path d="M8 17v-3" />
-            </svg>
-            See Responses
-          </button>
+          <button type="submit" id="submit-btn" class="btn-primary">Submit</button>
+          <button type="button" id="toggle-responses-btn" class="btn-outline" aria-expanded="false">See Responses</button>
         </div>
       </form>
     </section>
 
     <section id="responses-panel" class="card responses-panel" aria-labelledby="responses-heading">
-      <h2 id="responses-heading" class="card-title">Collected Field Responses</h2>
-      <p class="card-sub">Enter the team review password to load live commuter submissions from the database.</p>
+      <div class="section-head">
+        <h2 id="responses-heading">Responses</h2>
+      </div>
 
       <div id="responses-alert" class="alert" role="alert"></div>
 
       <form id="unlock-form" class="unlock-bar">
         <div class="field">
-          <label for="view-password">Access Password</label>
-          <input id="view-password" type="password" placeholder="Enter password" required />
+          <label for="view-password">Password</label>
+          <input id="view-password" type="password" required />
         </div>
         <button type="submit" id="unlock-btn" class="btn-primary">View Responses</button>
       </form>
@@ -419,8 +383,8 @@
                 <th>ID</th>
                 <th>Name</th>
                 <th>Frequency</th>
-                <th>Main Issue</th>
-                <th>Feedback / Suggestion</th>
+                <th>Issue</th>
+                <th>Feedback</th>
               </tr>
             </thead>
             <tbody id="responses-tbody"></tbody>
@@ -428,10 +392,6 @@
         </div>
       </div>
     </section>
-
-    <p class="footer-note">
-      Collected by Md Asif Sarker (2203131) &amp; Wahid Galib (2203121) &bull; Dept. of CSE, RUET
-    </p>
   </main>
 
   <script>
@@ -489,13 +449,13 @@
       if (!res.ok) {
         tableContainer.style.display = 'none';
         unlockedPassword = null;
-        showAlert(responsesAlert, 'error', data.error || 'Access denied.');
+        showAlert(responsesAlert, 'error', data.error || 'Incorrect password.');
         return;
       }
 
       unlockedPassword = password;
       const rows = data.responses || [];
-      countNote.textContent = 'Total Recorded Responses: ' + rows.length;
+      countNote.textContent = 'Total: ' + rows.length;
       tbody.innerHTML = rows
         .map(
           (r) => `
@@ -549,13 +509,13 @@
           showAlert(formAlert, 'error', data.error || 'Please fill in all fields.');
           return;
         }
-        showAlert(formAlert, 'success', 'Thank you! Your feedback has been recorded.');
+        showAlert(formAlert, 'success', 'Recorded.');
         form.reset();
         if (unlockedPassword) {
           await fetchAndRenderResponses(unlockedPassword);
         }
       } catch {
-        showAlert(formAlert, 'error', 'Network error while submitting feedback.');
+        showAlert(formAlert, 'error', 'Network error.');
       } finally {
         submitBtn.disabled = false;
       }
