@@ -15,6 +15,12 @@
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0bbb56ba-4865-4521-9e6a-b438e130315f"
+      }
+    },
+    "owner": "asifsarker_dev"
   }
 }
