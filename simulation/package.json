@@ -1,0 +1,10 @@
+{
+  "name": "smart-bus-simulation",
+  "version": "1.0.0",
+  "description": "Simulated infrared/optical passenger counter for Smart Public Bus System (TSK-501)",
+  "main": "sensorSimulator.js",
+  "scripts": {
+    "start": "node sensorSimulator.js",
+    "rush": "node sensorSimulator.js --rush"
+  }
+}
