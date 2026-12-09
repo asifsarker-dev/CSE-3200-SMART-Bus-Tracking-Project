@@ -38,7 +38,7 @@ This Software Requirements Specification (SRS) document details the complete fun
 ### 1.3 Intended Audience
 - **Course Instructors & Evaluators (CSE 3200):** For grading against academic milestones, verification of requirements engineering, and traceability assessment.
 - **Development Team (Asif Sarker & Wahid Galib):** For sprint execution, task allocation, and test design.
-- **Autonomous AI Agents (Antigravity & Peer Agents):** For automated code generation, linting, test suite generation, and peer review audits.
+- **Automated Test & QA Suite:** For automated unit testing, static code analysis, and boundary verification.
 
 ### 1.4 Project Scope
 The system replaces archaic manual paper ticketing and cash transactions on local intra-city and inter-suburb public bus routes with an integrated software suite:
@@ -93,7 +93,7 @@ flowchart TD
 3. **Transport Authority / Bus Fleet Owner (Administrator):**
    - **Profile:** Business managers and fleet supervisors.
    - **Needs:** Verifiable digital audit trail, real-time revenue collection reports, and passenger density metrics across stops.
-4. **System Auditor & Test Harness (Galib / QA Agent):**
+4. **System Auditor & Test Harness (Galib / QA Engineer):**
    - **Needs:** API endpoints to inject simulated passenger traffic, tamper logs, and verify reconciliation algorithms.
 
 ### 2.3 Operating Environment

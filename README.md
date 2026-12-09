@@ -64,17 +64,11 @@ This project delivers a **dedicated software solution (mobile-first)** to digiti
 ├── client/                     # React Native (Expo) mobile application
 ├── server/                     # Node.js + Express REST API backend
 ├── simulation/                 # Automated passenger count & sensor simulation
-├── planning/                   # Project roadmap, sprint boards & agent protocols
-│   ├── README.md               # Master plan and workflow guide
-│   ├── SPRINTS.md              # Detailed sprint breakdown (Sprints 1 - 6)
-│   ├── TASK_TRACKER.md         # Live task status board
-│   └── AGENT_COLLABORATION_PROTOCOL.md # Guidelines for AI agents (Asif & Galib)
-├── docs/                       # Academic reports, SRS, and survey forms
+├── docs/                       # Academic reports, SRS, RTM, and user guides
+├── releases/                   # Built Android APK (Expo SDK 58)
 ├── .gitignore
 └── README.md
 ```
-
-> **Note:** The `planning/` directory coordinates sprint execution and collaborative workflows between both teammates and their AI agents. It will be archived or removed prior to final academic submission.
 
 ---
 
@@ -92,5 +86,5 @@ This project delivers a **dedicated software solution (mobile-first)** to digiti
    git clone https://github.com/asifsarker-dev/CSE-3200-SMART-Bus-Tracking-Project.git
    cd CSE-3200-SMART-Bus-Tracking-Project
    ```
-2. **Review the sprint plan:**
-   Check [`planning/TASK_TRACKER.md`](planning/TASK_TRACKER.md) to inspect current sprint objectives and active deliverables.
+2. **Review documentation:**
+   Check [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) and [`docs/CSE3200_Final_Project_Report.pdf`](docs/CSE3200_Final_Project_Report.pdf) for setup and system details.
