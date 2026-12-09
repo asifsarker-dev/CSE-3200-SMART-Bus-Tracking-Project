@@ -12,21 +12,40 @@ async function seed() {
   await connectDB();
 
   const passwordHash = await bcrypt.hash('1234', 10);
-  await User.findOneAndUpdate(
-    { username: 'conductor1' },
-    { name: 'Kamrul Hasan', username: 'conductor1', passwordHash, role: 'conductor', isActive: true },
-    { upsert: true, new: true }
-  );
+  const conductors = [
+    { username: 'conductor1', name: 'Kamrul Hasan' },
+    { username: 'conductor2', name: 'Tariqul Islam' },
+    { username: 'conductor3', name: 'Rafiqul Islam' },
+    { username: 'conductor4', name: 'Sajjad Hossain' },
+    { username: 'conductor5', name: 'Mehedi Hasan' },
+  ];
 
-  await Bus.findOneAndUpdate(
-    { registrationNumber: 'Rajshahi-Metro-Ba-11-2026' },
-    {
-      registrationNumber: 'Rajshahi-Metro-Ba-11-2026',
-      seatingCapacity: 40,
-      maxTotalCapacity: 60,
-    },
-    { upsert: true, new: true }
-  );
+  for (const c of conductors) {
+    await User.findOneAndUpdate(
+      { username: c.username },
+      { name: c.name, username: c.username, passwordHash, role: 'conductor', isActive: true },
+      { upsert: true, new: true }
+    );
+  }
+
+  const busNumbers = [
+    'Rajshahi-Metro-Ba-11-2026',
+    'Rajshahi-Metro-Ba-11-2027',
+    'Rajshahi-Metro-Ba-11-2028',
+    'Rajshahi-Metro-Ba-11-2029',
+  ];
+
+  for (const reg of busNumbers) {
+    await Bus.findOneAndUpdate(
+      { registrationNumber: reg },
+      {
+        registrationNumber: reg,
+        seatingCapacity: 40,
+        maxTotalCapacity: 60,
+      },
+      { upsert: true, new: true }
+    );
+  }
 
   const route = await Route.findOneAndUpdate(
     { routeCode: 'R-04' },
